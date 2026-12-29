@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#201a35">
+<title>ПЕРЕКУП: Своя мастерская</title>
+<style>
+:root{--ink:#28213d;--pink:#ff8db8;--lilac:#b6a2ff;--cream:#fff5e8;--mint:#9ce7cb;--panel:#fffaf4}
+*{box-sizing:border-box}body{margin:0;background:#171426;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overscroll-behavior:none}
+#app{max-width:760px;margin:auto;min-height:100dvh;background:#f8e9dc;display:flex;flex-direction:column;box-shadow:0 0 50px #090713}
+header{background:#28213d;color:white;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:900;letter-spacing:.5px;font-size:16px}.sub{font-size:11px;color:#d7ccef}
+.stats{display:flex;gap:8px;font-size:12px;font-weight:800}.stat{background:#403657;padding:7px 9px;border-radius:12px;white-space:nowrap}
+.scene{position:relative;background:#d9c9f3;min-height:250px;height:34vh;max-height:340px;overflow:hidden;border-bottom:5px solid #8e78b7}
+#art{width:100%;height:100%;display:block}
+.bubble{position:absolute;left:12px;right:12px;bottom:10px;background:#fffdf4ed;border:2px solid #5b4b79;border-radius:15px;padding:8px 11px;font-size:13px;font-weight:650;box-shadow:3px 4px 0 #5b4b79}
+main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.panel{background:var(--panel);border:2px solid #51436d;border-radius:16px;padding:12px;box-shadow:3px 4px 0 #51436d}
+.panel h2{margin:0 0 8px;font-size:15px}.muted{color:#766b83;font-size:12px}
+.device{display:flex;align-items:center;gap:11px}.phone{width:52px;height:78px;border:4px solid #29243b;border-radius:12px;background:linear-gradient(145deg,#8fe0dc,#a98eff);position:relative;flex:none;box-shadow:inset 0 0 0 2px #ffffff80}
+.phone:before{content:"";position:absolute;top:5px;left:5px;width:9px;height:9px;border-radius:50%;background:#27223a;box-shadow:12px 0 #27223a}
+.phone:after{content:"✦";position:absolute;inset:23px 0;text-align:center;color:#fff;font-size:22px}
+.info{flex:1;min-width:0}.info strong{display:block;font-size:14px}.info small{color:#756b83}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{border:2px solid #51436d;border-radius:13px;padding:11px 9px;background:#fff;color:#302641;font-weight:800;font-size:13px;box-shadow:0 3px 0 #51436d;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #51436d}button.primary{background:#ffb4ce}button.green{background:#a9efd4}button.purple{background:#c9baff}button:disabled{opacity:.42;filter:grayscale(.5)}
+.log{font-size:12px;line-height:1.45;max-height:90px;overflow:auto;color:#5d536b}.log div{padding:3px 0;border-bottom:1px dashed #e4d7e8}
+footer{padding:10px 12px 16px;text-align:center;color:#8a7b92;font-size:10px}
+.progress{height:9px;background:#e8dff0;border-radius:99px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:#a78bff;width:0;transition:width .2s}
+@media(min-width:600px){.scene{height:320px}main{padding:16px}.actions{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><div id="app">
+<header><div><div class="logo">✦ ПЕРЕКУП</div><div class="sub">своя мастерская · anime edition</div></div><div class="stats"><div class="stat">₽ <span id="money">20 000</span></div><div class="stat">День <span id="day">1</span> · <span id="time">09:00</span></div></div></header>
+<section class="scene"><canvas id="art"></canvas><div class="bubble" id="speech">Добро пожаловать! Сегодня откроем мастерскую и заработаем первые деньги.</div></section>
+<main>
+<section class="panel"><h2>📱 Объявление дня</h2><div class="device"><div class="phone"></div><div class="info"><strong id="model">iPhone 11</strong><small id="condition">Не включается · неизвестная неисправность</small><div class="muted">Цена продавца: <b id="ask">3 500 ₽</b></div></div></div></section>
+<section class="panel"><h2>🛠️ Рабочее место</h2><div class="muted" id="task">Купи устройство, проведи диагностику, почини и продай дороже.</div><div class="progress"><span id="repairbar"></span></div><div class="actions">
+<button class="primary" id="buy">Купить</button><button class="purple" id="diag">Диагностика</button><button class="green" id="repair">Ремонт</button><button id="sell">Продать</button>
+</div></section>
+<section class="panel"><h2>📒 Журнал мастерской</h2><div class="log" id="log"><div>День 1. Ты открыл свою первую мастерскую.</div></div></section>
+</main><footer>Прототип 0.1 · прогресс сохраняется на этом устройстве автоматически</footer>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const products=[
+ {name:"iPhone 11",ask:3500,base:13500,fault:"Разбит дисплей",repair:1800,kind:"Apple"},
+ {name:"Samsung Galaxy S21",ask:5200,base:17500,fault:"Неисправный разъём зарядки",repair:1200,kind:"Samsung"},
+ {name:"Xiaomi Redmi Note 12",ask:2800,base:9500,fault:"Изношенная батарея",repair:900,kind:"Xiaomi"},
+ {name:"Google Pixel 7",ask:6000,base:20500,fault:"Повреждён дисплей",repair:2600,kind:"Google"},
+ {name:"iPhone 13",ask:7600,base:25500,fault:"Не работает динамик",repair:1500,kind:"Apple"}
+];
+const names=["Алина","Максим","Соня","Даня","Мира","Кирилл"];
+const state={money:20000,day:1,minute:540,index:0,owned:false,diagnosed:false,fixed:false,device:null,logs:[],visits:0};
+function load(){try{const s=JSON.parse(localStorage.getItem("perekup-save"));if(s&&typeof s.money==="number")Object.assign(state,s)}catch(e){}}
+function save(){localStorage.setItem("perekup-save",JSON.stringify({...state,logs:state.logs.slice(0,30)}))}
+function log(t){state.logs.unshift(t);state.logs=state.logs.slice(0,15);$("log").innerHTML=state.logs.map(x=>"<div>"+x+"</div>").join("");save()}
+function rub(n){return Math.round(n).toLocaleString("ru-RU")+" ₽"}
+function clock(){let h=Math.floor(state.minute/60)%24,m=state.minute%60;$("time").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");$("day").textContent=state.day}
+function say(t){$("speech").textContent=t}
+function nextOffer(){state.index=(state.index+1)%products.length;state.device=products[state.index];state.owned=false;state.diagnosed=false;state.fixed=false;render();say(names[state.visits++%names.length]+": Привет! Есть телефон, отдаю недорого. Посмотришь?")}
+function render(){const p=state.device||products[state.index];$("money").textContent=state.money.toLocaleString("ru-RU");$("model").textContent=p.name;$("condition").textContent=state.owned?(state.fixed?"Отремонтирован · можно продавать":state.diagnosed?p.fault:"Состояние неизвестно"):"Не включается · "+p.fault.toLowerCase();$("ask").textContent=rub(p.ask);$("buy").disabled=state.owned||state.money<p.ask;$("diag").disabled=!state.owned||state.diagnosed;$("repair").disabled=!state.owned||!state.diagnosed||state.fixed||state.money<p.repair;$("sell").disabled=!state.owned||!state.fixed;$("repairbar").style.width=state.fixed?"100%":state.diagnosed?"30%":"0%";$("task").textContent=!state.owned?"Купи устройство у клиента за "+rub(p.ask)+".":!state.diagnosed?"Проведи диагностику, чтобы узнать неисправность.":!state.fixed?"Неисправность: "+p.fault+". Ремонт обойдётся в "+rub(p.repair)+".":"Готово! Теперь продай устройство и получи "+rub(p.base)+".";clock();draw()}
+function buy(){const p=state.device;if(state.owned||state.money<p.ask)return;state.money-=p.ask;state.owned=true;state.diagnosed=false;state.fixed=false;state.minute+=15;log("Куплено: "+p.name+" за "+rub(p.ask)+".");say("Сделка состоялась! Теперь положим телефон на диагностический коврик.");render()}
+function diagnose(){if(!state.owned||state.diagnosed)return;state.diagnosed=true;state.minute+=20;log("Диагностика: "+state.device.fault+".");say("Нашёл проблему: "+state.device.fault+". Ничего критичного, справимся.");render()}
+function repair(){const p=state.device;if(!state.owned||!state.diagnosed||state.fixed||state.money<p.repair)return;state.money-=p.repair;state.fixed=true;state.minute+=45;log("Ремонт "+p.name+": −"+rub(p.repair)+". Устройство восстановлено.");say("Готово! Телефон снова работает. Вот это уже товарный вид!");render()}
+function sell(){const p=state.device;if(!state.owned||!state.fixed)return;state.money+=p.base;state.owned=false;state.minute+=10;log("Продажа "+p.name+": +"+rub(p.base)+". Прибыль сделки: "+rub(p.base-p.ask-p.repair)+".");say("Продано! Чистая разница: "+rub(p.base-p.ask-p.repair)+". Следующий клиент уже на подходе.");if(state.minute>=1200){state.day++;state.minute=540;log("Мастерская закрылась. Начался день "+state.day+".")}nextOffer();save()}
+$("buy").onclick=buy;$("diag").onclick=diagnose;$("repair").onclick=repair;$("sell").onclick=sell;
+$("log").innerHTML=state.logs.map(x=>"<div>"+x+"</div>").join("");load();if(!state.device)state.device=products[state.index];render();
+function draw(){const c=$("art"),ctx=c.getContext("2d"),w=c.clientWidth,h=c.clientHeight,dpr=Math.min(devicePixelRatio||1,2);c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);
+const rect=(x,y,a,b,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,a,b)},round=(x,y,a,b,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,a,b,r);ctx.fill()};
+rect(0,0,w,h,"#d9c9f3");rect(0,h*.66,w,h*.34,"#c79d91");rect(0,h*.62,w,h*.05,"#9d7b91");
+rect(w*.05,h*.12,w*.27,h*.42,"#fff1d9");rect(w*.075,h*.15,w*.22,h*.34,"#a9d8e9");rect(w*.18,h*.15,4,h*.34,"#fff1d9");rect(w*.075,h*.31,w*.22,4,"#fff1d9");
+rect(w*.67,h*.15,w*.26,h*.27,"#806b9f");rect(w*.69,h*.18,w*.22,h*.21,"#ffe9b7");rect(w*.7,h*.2,w*.2,h*.17,"#d9eff1");
+rect(w*.1,h*.64,w*.8,h*.1,"#9c6680");rect(w*.14,h*.73,w*.05,h*.17,"#73516d");rect(w*.81,h*.73,w*.05,h*.17,"#73516d");
+round(w*.43,h*.53,w*.15,h*.13,8,"#f8f2e8");round(w*.45,h*.55,w*.11,h*.09,6,"#2f2943");round(w*.475,h*.57,w*.06,h*.05,4,"#94d9dc");
+const px=w*.52,py=h*.28;
+ctx.fillStyle="#f2c8a9";ctx.beginPath();ctx.arc(px,py,22,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#45304e";ctx.beginPath();ctx.arc(px,py-5,23,Math.PI,Math.PI*2);ctx.lineTo(px+21,py+4);ctx.quadraticCurveTo(px+5,py-2,px-20,py+7);ctx.closePath();ctx.fill();
+ctx.fillStyle="#44314d";ctx.beginPath();ctx.ellipse(px-8,py+4,3,5,0,0,Math.PI*2);ctx.ellipse(px+8,py+4,3,5,0,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle="#b86c7d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py+10,5,.2,Math.PI-.2);ctx.stroke();
+round(px-25,py+22,50,62,12,"#ff8db8");round(px-37,py+32,15,46,8,"#f2c8a9");round(px+22,py+32,15,46,8,"#f2c8a9");
+round(w*.77,h*.48,34,58,8,"#302a40");round(w*.78,h*.5,32,51,6,"#9bdfe0");ctx.fillStyle="#fff";ctx.font="bold 10px sans-serif";ctx.fillText("SALE",w*.785,h*.58);
+ctx.fillStyle="#5c4c78";ctx.font="bold 11px sans-serif";ctx.fillText("МАСТЕРСКАЯ",w*.06,h*.1);
+}
+window.addEventListener("resize",draw);setInterval(()=>{state.minute++;if(state.minute>=1440){state.minute=0;state.day++;log("Наступил новый день.")}clock();save()},60000);
+})();
+</script></body></html>
